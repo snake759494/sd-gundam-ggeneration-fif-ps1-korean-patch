@@ -1,0 +1,28 @@
+{
+  "version": "v1.0",
+  "game": "SD Gundam - GGeneration-F.I.F (Japan) SLPS-03195",
+  "source_name": "SD Gundam - GGeneration-F.I.F (Japan) (Track 1).bin",
+  "result_name": "SD Gundam - GGeneration-F.I.F (Japan) (Korean) (Track 1).bin",
+  "xdelta": "SD_Gundam_GGeneration-F.I.F_PS1_KO_v1.0.xdelta",
+  "xdelta_hash": {
+    "size": 19821784,
+    "crc32": "5a42bdb1",
+    "md5": "db1ff1f232304946110d3b2ce8d5b1c0",
+    "sha1": "edbd0d803d33768e64c8e32359a4b83be6ea570c",
+    "sha256": "3e2ff1c5bf5142eee72db407b1021c0ad3ac8af077b26382568373974ffac171"
+  },
+  "source": {
+    "size": 639656976,
+    "crc32": "c282a5f6",
+    "md5": "f2aacc8d72b0406fe381177b9b9dd10a",
+    "sha1": "2e81b9d2c3cfa5000dc15e2da19441c90fc785e1",
+    "sha256": "c50940f1850376b7a2cb136eb2bf8c0237602c1c02c181600de9247c79d53cf5"
+  },
+  "result": {
+    "size": 639656976,
+    "crc32": "beb15c9d",
+    "md5": "6a1c7d2d21b2310e909b9eb6bc7047bb",
+    "sha1": "56936ea29608b35042f764333ffeb7e403e30631",
+    "sha256": "fbf7c9cc591449108bf937595ddbe0b0d7afe39c5ffed2f7eb60f17801f9cafc"
+  }
+}
