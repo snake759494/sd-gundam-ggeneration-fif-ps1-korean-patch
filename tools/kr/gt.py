@@ -4,30 +4,38 @@ import numpy as np,tim
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 from functools import lru_cache
 from tv import load
-FD={'L':'NanumSquareNeo-aLt','R':'NanumSquareNeo-bRg','B':'NanumSquareNeo-cBd','E':'NanumSquareNeo-dEb','H':'NanumSquareNeo-eHv','SL':'SeoulHangangL','SM':'SeoulHangangM','SB':'SeoulHangangB','SE':'SeoulHangangEB','G11':'Galmuri11','G9':'Galmuri9'}
-import glob
 import os
-RT=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))));FL=glob.glob(glob.escape(RT)+'/*.ttf')+[x for x in glob.glob(glob.escape(RT)+'/tools/*.ttf') if os.path.basename(x) in('Galmuri11.ttf','Galmuri9.ttf')]
-S=8
+RT=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# 갈무리 원래 크기: 이름 → (파일, 글꼴 크기, 글자 높이, 한글 폭). 이 크기로만 그리고 확대·축소하지 않음
+GM={'X14':('Galmuri14',15,14,15),'X11':('Galmuri11-Bold',12,11,12),'X9':('Galmuri9',10,9,10),'XC':('Galmuri11-Condensed',12,11,8),'X7':('Galmuri7',8,7,8)}
 @lru_cache(None)
-def fnt(f,h):
-    p=[x for x in FL if FD[f] in x][0]; F=ImageFont.truetype(p,200); b=F.getbbox('한글')
-    return ImageFont.truetype(p,round(200*h*S/(b[3]-b[1])))
+def fnt(k):
+    F=ImageFont.truetype(RT+'/tools/%s.ttf'%GM[k][0],GM[k][1]);im=Image.new('1',(400,40));d=ImageDraw.Draw(im);d.fontmode='1';d.text((8,8),'힣뷁를품쿄가빌',font=F,fill=1);y,_=np.nonzero(np.array(im));return F,int(y.min())-8
+def mask(text,k):
+    """글줄의 점(참/거짓). 높이는 글꼴 높이+위아래 여유 4, 좌우는 글자에 맞춤(한 글자는 고정 폭)"""
+    F,o=fnt(k);H=GM[k][2];im=Image.new('1',(int(F.getlength(text))+24,H+40));d=ImageDraw.Draw(im);d.fontmode='1';d.text((8,16-o),text,font=F,fill=1);a=np.array(im)[12:12+H+8]
+    x=np.nonzero(a.any(0))[0]
+    return a[:,8:8+GM[k][3]-1] if len(text)==1 and '가'<=text<='힣' else a[:,x[0]:x[-1]+1]
+def pick(text,h,maxw=None,f=None):
+    """높이 h, 폭 maxw 에 들어가는 가장 큰 갈무리"""
+    if f in GM: return f
+    for k,(_,_,H,_) in GM.items():
+        if H<=h+1 and (not maxw or mask(text,k).shape[1]<=maxw): return k
+    raise SystemExit('글자 넘침 %r %s %s'%(text,h,maxw))
+def dil(m):
+    r=m.copy()
+    for dy in(-1,0,1):
+        for dx in(-1,0,1): r|=np.roll(np.roll(m,dy,0),dx,1)
+    return r
 def cov(text,f,h,maxw=None,slant=0,stroke=0,track=0,wide=1.0):
-    """글자 덮임(0~1) 배열과 획 바깥선 덮임. 높이는 '한글' 기준 h 픽셀. 반환 배열은 글자 틀 여백 3"""
-    F=fnt(f,h); b=F.getbbox('한글'); m=4*S; adv=[F.getlength(c)+track*S for c in text]; w=int(sum(adv))+2*m
-    H=round((h+8)*S); im=Image.new('L',(w,H),0); d=ImageDraw.Draw(im); st=Image.new('L',(w,H),0); e=ImageDraw.Draw(st); x=m
-    for c,a in zip(text,adv):
-        d.text((x,m-b[1]),c,font=F,fill=255)
-        if stroke: e.text((x,m-b[1]),c,font=F,fill=255,stroke_width=round(stroke*S),stroke_fill=255)
-        x+=a
-    if slant:
-        T=(1,slant,-slant*H/2,0,1,0); im=im.transform(im.size,Image.AFFINE,T,Image.BICUBIC); st=st.transform(im.size,Image.AFFINE,T,Image.BICUBIC)
-    bb=(st if stroke else im).getbbox(); im=im.crop((bb[0],0,bb[2],H)); st=st.crop((bb[0],0,bb[2],H)); w=bb[2]-bb[0]
-    pw=max(1,round(w*wide/S)); 
-    if maxw and pw>maxw: pw=maxw
-    q=lambda i:np.asarray(i.resize((pw,H//S),Image.BOX if pw*S==w else Image.LANCZOS),float)/255
-    return q(im),q(st),4   # 4 = 글자 윗변까지의 여백 줄
+    """글자와 1점 테두리(0/1). 갈무리 원래 크기 그대로(slant·track·wide 는 쓰지 않음), 높이 h 의 가운데. 위 여백 4줄"""
+    k=pick(text,h,maxw,f);m=mask(text,k);H=GM[k][2];w=m.shape[1]+2;c=np.zeros((h+8,w),bool);y=(h-H+1)//2
+    for j in range(H+8):
+        if 0<=y+j<h+8: c[y+j,1:-1]=m[j]
+        else: assert not m[j].any(),(text,k,h)
+    s=dil(c) if stroke else c
+    if maxw and w>maxw: q=w-maxw;c,s=c[:,(q+1)//2:w-q//2],s[:,(q+1)//2:w-q//2]
+    return c.astype(float),s.astype(float),4
 def ramp(b,t,k=0,lo=1):
     P=[tim.rgb(v) for v in tim.pal(b,t,k)]; return np.array([sum(p)/3 for p in P])
 def quant(L,R,use):

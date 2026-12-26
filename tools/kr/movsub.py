@@ -3,22 +3,19 @@ import sys,os
 sys.path[:0]=[os.path.dirname(os.path.abspath(__file__)),os.path.dirname(os.path.dirname(os.path.abspath(__file__)))]
 import struct,pickle,numpy as np,mcodec
 from mv import *
-from PIL import ImageFont
-FN=R+'/NanumSquareNeo-cBd.ttf'
+import gt
 SUB={
 'GFAMV00':[(8.4,9.6,'보인다!'),(9.7,11.8,'내게도 적이 보여!')],
 'GFS':[(0.1,3.5,'그러면 건담 파이트,'),(3.5,6.9,'레디 고!')],
 'GG3MV01':[(1.5,5.2,'건담 파이트의 파이팅 신호 발견!'),(5.3,9.1,'이제부터 건담 파이트, 스타트합니다!')],
 'GFAMV06':[(2.6,6.3,'신세대 SD건담 시리즈'),(11.7,14.6,'_SD건담 영웅전 대결전!! 기사 VS 무사'),(18.6,20.7,'영웅들의 꿈의 대결'),(21.9,24.1,'^최강 결정전 개막'),(27.6,29.6,'수록 기병 수 34체!!'),(30.7,33.8,'개성 넘치는 기사·무사·기병들'),(34.6,36.3,'커스터마이즈'),(36.8,39.6,'^파츠 총수 300 이상!!'),(39.8,43.6,'^파츠의 조합이 온갖 전략을 낳는다!!'),(44.6,46.6,'배틀'),(46.8,51.5,'^키운 기병으로 치열한 배틀이 펼쳐진다!!'),(51.7,55.7,'^박력 넘치는 필살기가 작렬!!'),(65.7,71.9,'_SD건담 영웅전 대결전!! 기사 VS 무사  절찬 발매 중')]}
 LAD=((63,63),(44,63),(34,63),(27,45),(21,45),(17,32),(13,32),(10,24),(8,18),(8,13),(6,9),(6,6),(6,4))
-def layer(L,w,h,size,bot):
-    K=4;f=ImageFont.truetype(FN,size*K);r=[]
-    for st in(0,5):
-        im=Image.new('L',(w*K,h*K));d=ImageDraw.Draw(im)
-        for i,t in enumerate(L):
-            y=h-bot-(len(L)-i)*(size+3);tw=f.getlength(t);assert tw<=(w-8)*K,(t,tw/K);d.text((w/2*K-tw/2,y*K),t,font=f,fill=255,stroke_width=st)
-        r.append(np.asarray(im.resize((w,h),Image.BOX),float)/255)
-    return r
+def layer(L,w,h,k,bot):
+    """갈무리 원래 크기(k) 글자와 1점 테두리"""
+    c=np.zeros((h,w),bool);H=gt.GM[k][2]
+    for i,t in enumerate(L):
+        m=gt.mask(t,k)[4:4+H];x=(w-m.shape[1])//2;y=h-bot-(len(L)-i)*(H+3);assert x>=2 and y>=0,(t,m.shape,w);c[y:y+H,x:x+m.shape[1]]=m
+    return c.astype(float),gt.dil(c).astype(float)
 def comp(img,la,al):
     a,o=la;o=(np.maximum(a,o)*al)[...,None];a=(a*al)[...,None];return (img*(1-o))*(1-a)+248*a
 def emit(L,A,q,co,W,H,img,old):
@@ -38,7 +35,7 @@ def movie(n):
     m=Mov(n);O={};low=0;T=np.array([m.t(k) for k in m.ks]);J=0
     for a,b,*t in SUB[n]:
         c=t[0][0];t=[x.lstrip('^_') for x in t]   # ^ 화면 맨 위, _ 맨 아래 작은 글자
-        la=layer(t,m.w,m.h,*((13,m.h-18) if c=='^' else (12,0) if c=='_' else (14 if m.w>300 else 13,6)));K=[k for k,x in zip(m.ks,T) if a<=x<=b]
+        la=layer(t,m.w,m.h,*(('X14',m.h-19) if c=='^' else ('X11',0) if c=='_' else ('X14',6)));K=[k for k,x in zip(m.ks,T) if a<=x<=b]
         for i,k in enumerate(K):
             al=min(1,(i+1)/6,(len(K)-i)/6);L,A,q,co,W,H,p=m.frame(k);old=mcodec.rgb(co,q,W,H);img=old.copy();img[:m.h,:m.w]=comp(old[:m.h,:m.w],la,al);r=emit(L,A,q,co,W,H,img,old);J+=1
             if r:

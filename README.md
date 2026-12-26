@@ -11,16 +11,16 @@
 
 ## 적용 방법
 1. 아래 해시와 일치하는 원본 bin/cue를 준비합니다. **Track 1**(데이터)만 바꾸고 Track 2는 그대로 씁니다.
-2. xdeltaUI 같은 도구로 xdelta를 적용합니다. (Patch = `SD_Gundam_GGeneration-F.I.F_PS1_KO_v1.0.xdelta`, Source File = `SD Gundam - GGeneration-F.I.F (Japan) (Track 1).bin`, Output File = `SD Gundam - GGeneration-F.I.F (Japan) (Korean) (Track 1).bin`)
-   - 명령줄 예: `xdelta3 -d -s "SD Gundam - GGeneration-F.I.F (Japan) (Track 1).bin" SD_Gundam_GGeneration-F.I.F_PS1_KO_v1.0.xdelta "SD Gundam - GGeneration-F.I.F (Japan) (Korean) (Track 1).bin"`
+2. xdeltaUI 같은 도구로 xdelta를 적용합니다. (Patch = `SD_Gundam_GGeneration-F.I.F_PS1_KO_v1.1.xdelta`, Source File = `SD Gundam - GGeneration-F.I.F (Japan) (Track 1).bin`, Output File = `SD Gundam - GGeneration-F.I.F (Japan) (Korean) (Track 1).bin`)
+   - 명령줄 예: `xdelta3 -d -s "SD Gundam - GGeneration-F.I.F (Japan) (Track 1).bin" SD_Gundam_GGeneration-F.I.F_PS1_KO_v1.1.xdelta "SD Gundam - GGeneration-F.I.F (Japan) (Korean) (Track 1).bin"`
 3. 원본 cue를 복사해 메모장으로 열고 **첫 번째 FILE 줄**의 파일명만 새 Track 1 이름으로 바꿉니다.
 4. 고친 cue를 DuckStation 등 PS1 에뮬레이터에서 실행합니다.
 
 | 항목 | 크기 | MD5 |
 | --- | --- | --- |
 | 원본 Track 1 | 639,656,976 바이트 | `f2aacc8d72b0406fe381177b9b9dd10a` |
-| xdelta | 19,821,784 바이트 | `db1ff1f232304946110d3b2ce8d5b1c0` |
-| 결과 Track 1 | 639,656,976 바이트 | `6a1c7d2d21b2310e909b9eb6bc7047bb` |
+| xdelta | 20,290,088 바이트 | `a4cd661ff9b88bc03e3de438db685917` |
+| 결과 Track 1 | 639,656,976 바이트 | `b5a843d01e314946acbf8abd6eb083ff` |
 
 SHA-1·SHA-256은 [release_manifest.json](release_manifest.json)에 있습니다.
 
@@ -37,7 +37,7 @@ SHA-1·SHA-256은 [release_manifest.json](release_manifest.json)에 있습니다
 - 메모리 카드 저장·로드 안내, 이름 입력판(한글), 스태프롤 전체
 - 그림 글자: 원본 위치와 크기를 측정해 그 자리에 다시 그림
 - 동영상 한글 자막, 타이틀 로고를 가리지 않는 작은 한글 제목
-- 글꼴: **갈무리**(대사·메뉴), **나눔스퀘어 네오**·**서울한강체**(그림 글자·자막)
+- 글꼴: 모든 한글을 **갈무리** 원래 크기로 넣음 (늘리거나 줄이지 않음)
 
 ## 그대로 둔 것
 - 타이틀·작품 로고 그림과 저작권 표기, 원본부터 영어인 메뉴와 장식 글자 (LOAD START, PASS, STAGE CLEAR 등)
@@ -65,6 +65,7 @@ SHA-1·SHA-256은 [release_manifest.json](release_manifest.json)에 있습니다
 | ![배틀 매치 결과](docs/images/12_score.png)<br>배틀 매치 결과 | ![건담 파이트 EX 국제조약](docs/images/13_fight.png)<br>건담 파이트 EX 국제조약 |
 | ![한글 이름 입력](docs/images/14_name.png)<br>한글 이름 입력 | ![퍼펙트 프로필(도감)](docs/images/15_profile.png)<br>퍼펙트 프로필(도감) |
 | ![영상 자막](docs/images/16_movie.png)<br>영상 자막 | ![스태프롤](docs/images/17_staff.png)<br>스태프롤 |
+| ![스테이지 제목](docs/images/18_stage.png)<br>스테이지 제목 |  |
 
 일부 화면은 확인용 치트와 자동 조작으로 띄운 것입니다.
 

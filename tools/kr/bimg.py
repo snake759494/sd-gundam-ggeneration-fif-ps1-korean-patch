@@ -23,9 +23,7 @@ def emblem(R):
         if i==23: k|=(r>0)&(np.arange(160)>2)[None]&(np.arange(56)>3)[:,None]
         y,x=np.nonzero(k); nx=x[y>=20]; X0,X1=96+nx.min(),97+nx.max(); r[k]=0
         def put(text,x0,x1,y0,h,f,wmax):
-            c,_,_=cov(text,f,h*3); yy=np.nonzero((c>.4).any(1))[0]; c=c[yy[0]:yy[-1]+1]
-            w=min(x1-x0,round(wmax*len(text.replace(' ',''))+h*.3*text.count(' ')))
-            c=np.asarray(Image.fromarray((c*255).astype('uint8')).resize((w,h),Image.LANCZOS),float)/255
+            c=cov(text,f,h)[0][4:-4]; w=c.shape[1]
             m=np.zeros((h+2,w+2),bool); m[1:-1,1:-1]=c>.5
             L=lambda dy,dx: np.roll(np.roll(m,dy,0),dx,1)&~m
             q=np.zeros(m.shape,int); q[L(-1,0)|L(0,-1)]=z+3; q[L(1,1)]=z+11; q[L(1,0)]=z+13; q[L(0,1)]=z+15; q[m]=z
@@ -53,6 +51,7 @@ def grad(out,rows,lo=.45,so=.4):
 def word(a,box,text,f,h,sty,slant=0,stroke=1.0,cell=True,align='c',dy=0,clear=0,track=0,shadow=None):
     """box=(x0,y0,x1,y1)를 지우고 글자를 그림. cell=True면 글자마다 같은 폭의 칸 가운데에"""
     x0,y0,x1,y1=box
+    if cell and len(text)>1 and '_' not in text: cell=False
     if clear is not None: a[y0:y1,x0:x1]=clear
     top=y0+(y1-y0-h)//2+dy; T=list(text) if cell else [text]; n=len(T); W=(x1-x0)/n; sub=a[y0:y1,x0:x1]
     for i,ch in enumerate(T):
@@ -89,15 +88,14 @@ def cursor(a,b,t):
     word(a,(118,120,151,148),'개','E',21,grad(1,[2,2,3,3,4,5,5,6,6,8,8,7,7,6,5,5,4,4,3,3,2]),.2)
 def mfa(a,b,t):
     F=st(None,list(range(2,16)),.08,gain=1.05)
-    for y,x,s in ((0,0,'점령본거지'),(40,0,'전멸')):
-        for i,c in enumerate(s): word(a,(x+i*40,y,x+i*40+40,y+40),c,'E',34,F,stroke=0)
+    for y,x,s in ((0,0,'점령'),(0,2,'본거지'),(40,0,'전멸')): word(a,(x*40,y,x*40+len(s)*40,y+40),s,'E',34,F,stroke=0)
     for y,s in ((80,'상승하강부잠수발사승'),(104,'구조포획돌입출항귀함'),(128,'격납설치충낙_회복중')):
         for i,c in enumerate(s):
             if c!='_': word(a,(i*24,y,i*24+24,y+24),c,'B',20,F,stroke=0)
 def mfb(a,b,t):
     F=st(None,list(range(2,16)),.08,gain=1.05)
     for y,s in ((0,'임무달성'),(40,'종전협정')):
-        for i,c in enumerate(s): word(a,(i*40,y,i*40+40,y+40),c,'E',34,F,stroke=0)
+        word(a,(0,y,160,y+40),s,'E',34,F,stroke=0)
 def sucmd(a,b,t):
     for y,s in enumerate('편성 해산 생산 해체/만능 우주 비행 지상/수상 수중 개발 개조/교환 대기 확보 해제/배치 등록 배치 해제/발진 등록 발진 해제/강화 등록 삭제 설계/이름 변경 이동 변형'.split('/')):
         for i,w in enumerate(s.split()): word(a,(i*32,y*16,i*32+32,y*16+16),w,'B',13,L5)
@@ -113,21 +111,21 @@ def taisen(a,b,t):
     def sm(c,s,m): q=np.zeros(c.shape,int); k=c>.5; q[1:][k[:-1]]=2; q[k]=1; return q
     for y,s in ((96,'생존'),(108,'본거지 함락'),(120,'전멸'),(132,'종전협정')):
         word(a,(64,y,125,y+12),s,'G11',11,sm,stroke=0,cell=False,align='r')
-    word(a,(0,176,46,192),'격파수','B',13,L7); word(a,(0,192,72,208),'파이트 기간','B',13,L7,cell=False,align='l'); word(a,(0,208,31,224),'상금','B',13,L7); word(a,(32,208,63,224),'상품','B',13,L7)
+    word(a,(0,176,46,192),'격파수','X11',13,L7); word(a,(0,192,72,208),'파이트 기간','X11',13,L7,cell=False,align='l'); word(a,(0,208,31,224),'상금','X11',13,L7); word(a,(32,208,63,224),'상품','X11',13,L7)
 def gfend(a,b,t):
-    word(a,(14,49,62,64),'격파수','B',13,L7); word(a,(64,49,95,64),'상금','B',13,L7); word(a,(96,49,128,64),'상품','B',13,L7); word(a,(14,65,88,81),'파이트 기간','B',13,L7,cell=False,align='l')
+    word(a,(14,49,62,64),'격파수','X11',13,L7); word(a,(64,49,95,64),'상금','X11',13,L7); word(a,(96,49,128,64),'상품','X11',13,L7); word(a,(14,65,88,81),'파이트 기간','X11',13,L7,cell=False,align='l')
 def kitei(a,b,t):
     P=np.array([tim.rgb(v) for v in tim.pal(b,t)],float)
     def S(c,s,m):
-        c=np.clip(c*1.2,0,1); r=np.zeros_like(c); r[:,1:]=c[:,:-1]; r[1:]=np.minimum(r[1:],1); y=np.minimum(c,r)
+        c=np.clip(c*1.2,0,1); r=np.zeros_like(c); r[:,1:]=c[:,:-1]; r[1:]=np.minimum(r[1:],1); y=c
         rgb=np.stack([c*250,y*190,c*0],-1); q=1+((rgb[...,None,:]-P[1:])**2).sum(-1).argmin(-1); q[c<.18]=0; return q
     a[:]=0
-    for i in range(7): word(a,(3,2+i*36//2,60,20+i*36//2),'제%d조,'%(i+1),'SE',14,S,stroke=0,cell=False,align='l',clear=None)
+    for i in range(7): word(a,(3,2+i*36//2,60,20+i*36//2),'제%d조,'%(i+1),'X11',14,S,stroke=0,cell=False,align='l',clear=None)
     word(a,(60,1,200,30),'건담 파이트','SE',19,S,.1,0,cell=False,align='l',clear=None); word(a,(60,31,250,60),'국제조약 7개조','SE',22,S,.1,0,cell=False,align='l',clear=None)
     for i,s in enumerate(('11턴 동안 10기의 적과 서바이벌하라.','대표는 소유한 유닛 1기만으로 한다.','대표는 아군 캐릭터 1명만으로 한다.','자신의 유닛이 파괴된 자는 실격된다.','적을 격파할 때마다 유닛은 응급 수리된다.','1회의 전투는 1대1을 원칙으로 한다.','대량살육병기는 사용을 금지한다.')):
-        y=131+i*35//2; word(a,(3,y,254,y+18),s,'SE',14,S,stroke=0,cell=False,align='l',clear=None)
+        y=131+i*35//2; word(a,(3,y,254,y+18),s,'X11',14,S,stroke=0,cell=False,align='l',clear=None)
 def rank2(a,b,t):
-    a[:]=0; S=st(1,[4,7,10,14,15],.3); word(a,(0,2,80,103),'종','SE',88,S,stroke=2,clear=None); word(a,(0,105,80,206),'극','SE',88,S,stroke=2,clear=None)
+    a[:]=0; S=st(1,[4,7,10,14,15],.3); word(a,(0,2,80,103),'종','X14',14,S,dy=40,clear=None); word(a,(0,105,80,206),'극','X14',14,S,dy=-40,clear=None)
 def f2(W):
     def fn(a,b,t):
         S=st(None,[12,11,9,7,5,3,2],.15,gain=1.2)
@@ -167,9 +165,10 @@ def rule(L,th=165):
         for x0,y0,x1,y1,*_ in L:
             z=lo[y0:y1,x0:x1]; k=(z>th).astype(np.uint8); k=cv2.dilate(k,np.ones((3,3),np.uint8))&(z>th*.45); M[y0:y1,x0:x1]|=cv2.dilate(k.astype(np.uint8),np.ones((3,3),np.uint8))
         bg=cv2.inpaint(im,M,3,cv2.INPAINT_TELEA).astype(float); C=np.zeros(a.shape); D=np.zeros(a.shape)
+        z=min((pick(w,14,306-xx) for *_,s in L for xx,w in s),key=lambda k:GM[k][2])
         for x0,y0,x1,y1,x,y,s in L:
             for j,(xx,w) in enumerate(s):
-                c,st_,m=cov(w,'SE',14,306-xx,0,.8); yy=y+17*j-m; h,ww=c.shape; C[yy:yy+h,xx:xx+ww]=np.maximum(C[yy:yy+h,xx:xx+ww],c); D[yy:yy+h,xx:xx+ww]=np.maximum(D[yy:yy+h,xx:xx+ww],st_)
+                c,st_,m=cov(w,z,14,306-xx,0,.8); yy=y+17*j-m; h,ww=c.shape; C[yy:yy+h,xx:xx+ww]=np.maximum(C[yy:yy+h,xx:xx+ww],c); D[yy:yy+h,xx:xx+ww]=np.maximum(D[yy:yy+h,xx:xx+ww],st_)
         C=np.clip(C*1.15,0,1)[...,None]; D=D[...,None]*.6; o=bg*(1-D)*(1-C)+250*C; ch=(M>0)|(C[...,0]>.02)|(D[...,0]>.02); ok=V!=0
         for y,x in zip(*np.nonzero(ch)):
             d=((P.astype(float)-o[y,x])**2).sum(1); d[~ok]=1e9; a[y,x]=d.argmin()
@@ -183,8 +182,8 @@ def over(a,b,t,x1,y,text,f='E',h=17,align='r'):
     d=((o[:,:,None]-P)**2).sum(-1); d[:,:,V==0]=1e9; n=d.argmin(-1); k=s>.03; q[k]=n[k]
 def bwn(a,b,t):
     S=st(10,[11,12,13,14,15],.25,.3)
-    for x0,x1,y,s in ((30,112,88,'빔 코팅'),(30,112,104,'빔 교란막'),(30,112,121,'플라네이트-D'),(178,249,170,'소닉 실드')): word(a,(x0,y,x1,y+(17 if y==104 else 16)),s,'E',14,S,cell=False,align='r')
-    word(a,(222,154,248,170),'망토','E',14,S,cell=False,align='l')
+    for x0,x1,y,s in ((30,112,88,'빔 코팅'),(30,112,104,'빔 교란막'),(30,112,121,'플라네이트-D'),(178,249,170,'소닉 실드')): word(a,(x0,y,x1,y+(17 if y==104 else 16)),s,'X11',14,S,cell=False,align='r')
+    word(a,(222,154,248,170),'망토','X11',14,S,cell=False,align='l')
 def ttl(a,b,t):
     def S(c,s,m):
         q=np.zeros(c.shape,int); k=s>.35; q[k]=2; q[1:,1:][k[:-1,:-1]&(q[1:,1:]==0)]=2; L=np.clip(c*1.15,0,1); z=c>.2; q[z]=(2+L[z]*13).round().astype(int); return q
@@ -286,7 +285,7 @@ def mapw(a,b,t):
     y0,x0,y1,x1=16,141,45,179;o=a.copy();src=o[47:76,96:134];r=a[y0:y1,x0:x1];r[:]=1
     tex=np.where(src>=9,src,15)
     for i,c in enumerate('병기'):
-        z,_,m=cov(c,'H',26);z=np.asarray(Image.fromarray((z[m-1:m+28]*255).astype('uint8')).resize((18,28),Image.LANCZOS))>120;q=r[:28,1+i*19:19+i*19];q[z]=tex[:28,1+i*19:19+i*19][z]
+        z=mask(c,'X14')[4:18]>0;Y,X=slice(7,21),slice(4+i*15,18+i*15);r[Y,X][z]=tex[Y,X][z]
 SRS=[['기동전사 건담','주머니 속의 전쟁','제08MS소대','스타더스트 메모리','더 블루 데스티니','Z건담','콜로니가 떨어진 땅에서','건담 센티넬'],['건담 ZZ','건담 F90','더블 페이크','실루엣 포뮬러 91','역습의 샤아','건담 F91','섬광의 하사웨이','크로스본 건담'],['V건담','G-UNIT','G세이비어','엔드리스 왈츠','G건담','건담 X','신기동전기 W','턴에이 건담']]
 def srs(k):
     def fn(a,b,t):

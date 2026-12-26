@@ -2,7 +2,7 @@
 
 ## 준비물
 - 원본 bin/cue(README의 해시와 일치), Python 3.13, `pip install pillow numpy`, xdelta3, 글꼴(`FONT_CREDITS.md`)
-- 원본에서 꺼낸 `SLPS_031.95`, `OVL.BIN`, `DATA.BIN` 등을 `work/orig/`에 둡니다. 갈무리는 `tools/`, 나머지 글꼴은 작업 폴더에 둡니다.
+- 원본에서 꺼낸 `SLPS_031.95`, `OVL.BIN`, `DATA.BIN` 등을 `work/orig/`에 둡니다. 갈무리 글꼴 파일은 `tools/`에 둡니다.
 
 ## 순서
 1. `python tools/kr/build.py` — 번역·글꼴·그림·영상 자막을 넣어 한글판 Track 1과 cue를 기록
